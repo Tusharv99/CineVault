@@ -45,6 +45,7 @@ const addMovie = async (req, res) => {
       releaseYear,
       genre,
       description,
+      myRating,
     } = req.body;
 
     if (
@@ -54,11 +55,21 @@ const addMovie = async (req, res) => {
       !director ||
       !releaseYear ||
       !genre ||
-      !description
+      !description ||
+      myRating === undefined ||
+      myRating === null ||
+      myRating === ""
     ) {
       return res.status(400).json({
         message:
-          "All fields are required: title, imageUrl, actor, director, releaseYear, genre, and description",
+          "All fields are required: title, imageUrl, actor, director, releaseYear, genre, description, and myRating",
+      });
+    }
+
+    const parsedRating = Number(myRating);
+    if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 10) {
+      return res.status(400).json({
+        message: "myRating must be a whole number between 1 and 10",
       });
     }
 
@@ -71,6 +82,7 @@ const addMovie = async (req, res) => {
       releaseYear: Number(releaseYear),
       genre: genre.trim(),
       description: description.trim(),
+      myRating: parsedRating,
     });
 
     const populated = await movie.populate("user", "name username");
@@ -109,12 +121,13 @@ const updateMovie = async (req, res) => {
       "releaseYear",
       "genre",
       "description",
+      "myRating",
     ];
 
     updatableFields.forEach((field) => {
       if (req.body[field] !== undefined) {
         movie[field] =
-          field === "releaseYear"
+          field === "releaseYear" || field === "myRating"
             ? Number(req.body[field])
             : String(req.body[field]).trim();
       }

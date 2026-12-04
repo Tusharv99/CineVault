@@ -4,6 +4,7 @@ import {
   Clapperboard,
   Edit3,
   Film,
+  Star,
   Tag,
   Trash2,
   User,
@@ -110,6 +111,43 @@ export default function MovieDetailModal({
                     Added by @{movie.user.username}
                   </span>
                 )}
+              </div>
+
+              {/* My Rating (10 Stars) */}
+              <div className="mt-4 rounded-lg border border-white/10 bg-[#14181C]/70 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#99AABB]">
+                    My Rating
+                  </span>
+                  {movie.myRating ? (
+                    <span className="text-xs font-extrabold text-[#00E054]">
+                      {movie.myRating} / 10 Stars
+                    </span>
+                  ) : (
+                    <span className="text-xs text-[#99AABB]/70">Not rated</span>
+                  )}
+                </div>
+
+                {movie.myRating ? (
+                  <div
+                    className="mt-2 flex flex-wrap items-center gap-1"
+                    aria-label={`Rated ${movie.myRating} out of 10 stars`}
+                  >
+                    {Array.from({ length: 10 }, (_, idx) => {
+                      const filled = idx + 1 <= Number(movie.myRating);
+                      return (
+                        <Star
+                          key={idx}
+                          className={`h-4 w-4 ${
+                            filled
+                              ? "fill-[#00E054] text-[#00E054]"
+                              : "text-[#445566]"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
 
               <div className="mt-5 grid gap-3 rounded-lg border border-white/10 bg-[#14181C]/70 p-4 sm:grid-cols-2">

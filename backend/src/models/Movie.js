@@ -49,6 +49,12 @@ const movieSchema = new mongoose.Schema(
       trim: true,
       maxlength: [2000, "Description cannot exceed 2000 characters"],
     },
+    myRating: {
+      type: Number,
+      required: [true, "My rating is required"],
+      min: [1, "Rating must be at least 1 star"],
+      max: [10, "Rating cannot exceed 10 stars"],
+    },
   },
   { timestamps: true }
 );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Film, Plus, Save, X } from "lucide-react";
+import { Film, Plus, Save, Star, X } from "lucide-react";
 
 const GENRE_SUGGESTIONS = [
   "Action",
@@ -25,6 +25,7 @@ const INITIAL_FORM = {
   releaseYear: "",
   genre: "",
   description: "",
+  myRating: 0,
 };
 
 export default function AddMovieModal({
@@ -34,6 +35,7 @@ export default function AddMovieModal({
   onSave,
 }) {
   const [form, setForm] = useState(INITIAL_FORM);
+  const [hoverRating, setHoverRating] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [previewError, setPreviewError] = useState(false);
@@ -48,10 +50,12 @@ export default function AddMovieModal({
         releaseYear: editingMovie.releaseYear?.toString() || "",
         genre: editingMovie.genre || "",
         description: editingMovie.description || "",
+        myRating: Number(editingMovie.myRating) || 0,
       });
     } else {
       setForm(INITIAL_FORM);
     }
+    setHoverRating(0);
     setError("");
     setPreviewError(false);
   }, [editingMovie, isOpen]);
@@ -83,12 +87,18 @@ export default function AddMovieModal({
       return;
     }
 
+    if (!form.myRating || form.myRating < 1 || form.myRating > 10) {
+      setError("Please select your rating from 1 to 10 stars.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       await onSave(
         {
           ...form,
           releaseYear: Number(form.releaseYear),
+          myRating: Number(form.myRating),
         },
         editingMovie?._id
       );
@@ -260,6 +270,48 @@ export default function AddMovieModal({
                     <option key={g} value={g} />
                   ))}
                 </datalist>
+              </div>
+
+              <div className="sm:col-span-2">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#99AABB]">
+                    My Rating (10 Stars) *
+                  </label>
+                  <span className="text-xs font-bold text-[#00E054]">
+                    {(hoverRating || form.myRating) > 0
+                      ? `${hoverRating || form.myRating} / 10`
+                      : "Select stars"}
+                  </span>
+                </div>
+                <div
+                  className="flex flex-wrap items-center gap-1.5 rounded-md border border-[#445566] bg-[#14181C] px-3.5 py-2.5"
+                  onMouseLeave={() => setHoverRating(0)}
+                >
+                  {Array.from({ length: 10 }, (_, idx) => {
+                    const value = idx + 1;
+                    const active = value <= (hoverRating || form.myRating);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({ ...prev, myRating: value }))
+                        }
+                        onMouseEnter={() => setHoverRating(value)}
+                        aria-label={`Rate ${value} out of 10 stars`}
+                        className="rounded p-0.5 transition-transform hover:scale-110 focus:outline-none focus:ring-1 focus:ring-[#00E054]"
+                      >
+                        <Star
+                          className={`h-6 w-6 transition-colors ${
+                            active
+                              ? "fill-[#00E054] text-[#00E054]"
+                              : "text-[#445566] hover:text-[#99AABB]"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="sm:col-span-2">

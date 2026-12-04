@@ -28,6 +28,7 @@ const SAMPLE_FILMS = [
     genre: "Sci-Fi",
     description:
       "When Earth becomes uninhabitable in the future, a farmer and ex-NASA pilot is tasked to pilot a spacecraft, along with a team of researchers, to find a new planet for humans.",
+    myRating: 9,
     user: { username: "cinephile_alex" },
   },
   {
@@ -41,6 +42,7 @@ const SAMPLE_FILMS = [
     genre: "Thriller",
     description:
       "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.",
+    myRating: 10,
     user: { username: "seoul_frames" },
   },
   {
@@ -54,6 +56,7 @@ const SAMPLE_FILMS = [
     genre: "Sci-Fi",
     description:
       "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.",
+    myRating: 9,
     user: { username: "arrakis_log" },
   },
   {
@@ -67,6 +70,7 @@ const SAMPLE_FILMS = [
     genre: "Action",
     description:
       "When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.",
+    myRating: 10,
     user: { username: "gotham_reels" },
   },
   {
@@ -80,6 +84,7 @@ const SAMPLE_FILMS = [
     genre: "Drama",
     description:
       "A promising young drummer enrolls at a cut-throat music conservatory where his dreams of greatness are mentored by an abusive instructor.",
+    myRating: 9,
     user: { username: "tempo_archive" },
   },
   {
@@ -93,6 +98,7 @@ const SAMPLE_FILMS = [
     genre: "Animation",
     description:
       "During her family's move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits, where humans are changed into beasts.",
+    myRating: 10,
     user: { username: "ghibli_vault" },
   },
 ];

@@ -11,17 +11,44 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() =>
     localStorage.getItem("cinevault_token")
   );
-  const [loading, setLoading] = useState(Boolean(token));
+  const [loading, setLoading] = useState(() =>
+    Boolean(localStorage.getItem("cinevault_token"))
+  );
+
+  useEffect(() => {
+    const handleTokenRefreshed = (event) => {
+      const { token: newToken, user: refreshedUser } = event.detail || {};
+      if (newToken) setToken(newToken);
+      if (refreshedUser) setUser(refreshedUser);
+    };
+
+    const handleAuthExpired = () => {
+      setUser(null);
+      setToken(null);
+    };
+
+    window.addEventListener("cinevault:token-refreshed", handleTokenRefreshed);
+    window.addEventListener("cinevault:auth-expired", handleAuthExpired);
+    return () => {
+      window.removeEventListener(
+        "cinevault:token-refreshed",
+        handleTokenRefreshed
+      );
+      window.removeEventListener("cinevault:auth-expired", handleAuthExpired);
+    };
+  }, []);
 
   useEffect(() => {
     const verifySession = async () => {
-      if (!token) {
+      const storedToken = localStorage.getItem("cinevault_token");
+      if (!storedToken) {
         setLoading(false);
         return;
       }
       try {
         const { data } = await api.get("/auth/me");
         setUser(data.user);
+        setToken(localStorage.getItem("cinevault_token"));
         localStorage.setItem("cinevault_user", JSON.stringify(data.user));
       } catch {
         setToken(null);
@@ -34,7 +61,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     verifySession();
-  }, [token]);
+  }, []);
 
   const saveSession = (userData, authToken) => {
     setUser(userData);
@@ -55,11 +82,17 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem("cinevault_token");
-    localStorage.removeItem("cinevault_user");
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Clear local session even if server logout request fails
+    } finally {
+      setUser(null);
+      setToken(null);
+      localStorage.removeItem("cinevault_token");
+      localStorage.removeItem("cinevault_user");
+    }
   };
 
   return (
@@ -86,4 +119,3 @@ export const useAuth = () => {
   }
   return ctx;
 };
-

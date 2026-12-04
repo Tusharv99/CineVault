@@ -43,3 +43,36 @@ npm run dev
 
 Then open `http://localhost:5273` in your browser.
 
+---
+
+## Deploying to Render (Backend) & Vercel (Frontend)
+
+### 1. Deploy Backend on Render
+You can deploy using the included [render.yaml](file:./render.yaml) Blueprint or manually create a **Web Service** on Render:
+- **Root Directory**: `backend`
+- **Build Command**: `npm install`
+- **Start Command**: `npm start`
+- **Health Check Path**: `/api/health`
+- **Environment Variables**:
+  - `NODE_ENV` = `production`
+  - `MONGO_URI` = your MongoDB Atlas connection string
+  - `JWT_SECRET` = strong random secret
+  - `JWT_REFRESH_SECRET` = strong random secret (different from `JWT_SECRET`)
+  - `JWT_ACCESS_EXPIRES_IN` = `15m`
+  - `JWT_REFRESH_EXPIRES_IN` = `7d`
+  - `CLIENT_URL` = your Vercel URL (e.g. `https://cinevault.vercel.app`, comma-separated if multiple)
+
+### 2. Deploy Frontend on Vercel
+Import the repository on Vercel and configure:
+- **Root Directory**: `frontend`
+- **Framework Preset**: `Vite`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+- **Environment Variables**:
+  - `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`
+
+[frontend/vercel.json](file:./frontend/vercel.json) is included to handle client-side React Router paths on page refresh.
+
+> After deploying Vercel, make sure `CLIENT_URL` on Render matches your exact Vercel URL (without trailing slash or comma-separated for multiple domains) so CORS and HTTP-only refresh cookies work cleanly.
+
+
